@@ -16,18 +16,21 @@ class ExchangeDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     // BlocProvider que obtém uma nova instância do BLoC do service locator
     return BlocProvider(
-      create: (_) => di.sl<ExchangeDetailBloc>()..add(FetchExchangeDetails(exchangeId)),
+      create: (_) =>
+          di.sl<ExchangeDetailBloc>()..add(FetchExchangeDetails(exchangeId)),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Exchange Details'),
         ),
         body: BlocBuilder<ExchangeDetailBloc, ExchangeDetailState>(
           builder: (context, state) {
-            if (state is ExchangeDetailLoading || state is ExchangeDetailInitial) {
+            if (state is ExchangeDetailLoading ||
+                state is ExchangeDetailInitial) {
               return const Center(child: CircularProgressIndicator());
             } else if (state is ExchangeDetailLoaded) {
               final exchange = state.exchange;
-              final numberFormat = NumberFormat.currency(locale: 'en_US', symbol: '\$');
+              final numberFormat =
+                  NumberFormat.currency(locale: 'en_US', symbol: '\$');
               final percentFormat = NumberFormat.percentPattern();
 
               return SingleChildScrollView(
@@ -37,10 +40,12 @@ class ExchangeDetailPage extends StatelessWidget {
                   children: [
                     Center(
                       child: CachedNetworkImage(
-                        // TODO: Não estou satisfeito com esta URL de imagem. Rever antes da entrega
-                        imageUrl: 'https://s2.coinmarketcap.com/static/img/exchanges/64x64/${exchange.id}.png',
-                        placeholder: (context, url) => const CircleAvatar(radius: 40, child: CircularProgressIndicator()),
-                        errorWidget: (context, url, error) => const CircleAvatar(radius: 40, child: Icon(Icons.error)),
+                        imageUrl: exchange.logo,
+                        placeholder: (context, url) => const CircleAvatar(
+                            radius: 40, child: CircularProgressIndicator()),
+                        errorWidget: (context, url, error) =>
+                            const CircleAvatar(
+                                radius: 40, child: Icon(Icons.error)),
                         imageBuilder: (context, imageProvider) => CircleAvatar(
                           backgroundImage: imageProvider,
                           radius: 40,
@@ -49,17 +54,41 @@ class ExchangeDetailPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Center(
-                      child: Text(exchange.name, style: Theme.of(context).textTheme.headlineSmall),
+                      child: Text(exchange.name,
+                          style: Theme.of(context).textTheme.headlineSmall),
                     ),
                     const SizedBox(height: 24),
-                    Text(exchange.description ?? 'No description available.', textAlign: TextAlign.justify),
+                    Text(exchange.description ?? 'No description available.',
+                        textAlign: TextAlign.justify),
                     const SizedBox(height: 16),
-                    ListTile(title: const Text('Website'), subtitle: Text(exchange.website ?? 'N/A')),
-                    ListTile(title: const Text('Maker Fee'), subtitle: Text(percentFormat.format(exchange.makerFee ?? 0))),
-                    ListTile(title: const Text('Taker Fee'), subtitle: Text(percentFormat.format(exchange.takerFee ?? 0))),
+                    ListTile(
+                        title: const Text('Website'),
+                        subtitle: Text(exchange.website ?? 'N/A')),
+                    ListTile(
+                        title: const Text('Maker Fee'),
+                        subtitle:
+                            Text(percentFormat.format(exchange.makerFee ?? 0))),
+                    ListTile(
+                        title: const Text('Taker Fee'),
+                        subtitle:
+                            Text(percentFormat.format(exchange.takerFee ?? 0))),
+                    ListTile(
+                      title: const Text('ID'),
+                      subtitle: Text(exchange.id.toString()),
+                    ),
+                    ListTile(
+                      title: const Text('Data de Lançamento'),
+                      subtitle: Text(exchange.dateLaunched.isNotEmpty
+                          ? DateFormat('dd/MM/yyyy')
+                              .format(DateTime.parse(exchange.dateLaunched))
+                          : 'N/A'),
+                    ),
                     const Divider(height: 32),
-                    Text('Currencies', style: Theme.of(context).textTheme.titleLarge),
+                    Text('Currencies',
+                        style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
+                    //Implementação futura para mostrar a lista de exchanges.
+                    //Exemplificativo, caso tenha uma APIKey paga/válida.
                     ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -68,7 +97,8 @@ class ExchangeDetailPage extends StatelessWidget {
                         final currency = state.currencies[index];
                         return ListTile(
                           title: Text(currency.name),
-                          trailing: Text(numberFormat.format(currency.priceUsd)),
+                          trailing:
+                              Text(numberFormat.format(currency.priceUsd)),
                         );
                       },
                     ),
@@ -76,7 +106,9 @@ class ExchangeDetailPage extends StatelessWidget {
                 ),
               );
             } else if (state is ExchangeDetailError) {
-              return Center(child: Text('Error: ${state.message}', style: const TextStyle(color: Colors.red)));
+              return Center(
+                  child: Text('Error: ${state.message}',
+                      style: const TextStyle(color: Colors.red)));
             }
             return const SizedBox.shrink();
           },

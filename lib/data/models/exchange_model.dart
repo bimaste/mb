@@ -4,36 +4,36 @@ class ExchangeModel extends Exchange {
   const ExchangeModel({
     required int id,
     required String name,
-    required String logo,
-    required double spotVolumeUsd,
-    required String dateLaunched,
     String? description,
     String? website,
+    required String logo,
     double? makerFee,
     double? takerFee,
+    required double spotVolumeUsd,
+    String? dateLaunched,
   }) : super(
-    id: id,
-    name: name,
-    logo: logo,
-    spotVolumeUsd: spotVolumeUsd,
-    dateLaunched: dateLaunched,
-    description: description,
-    website: website,
-    makerFee: makerFee,
-    takerFee: takerFee,
-  );
+          id: id,
+          name: name,
+          description: description,
+          website: website,
+          logo: logo,
+          makerFee: makerFee,
+          takerFee: takerFee,
+          spotVolumeUsd: spotVolumeUsd,
+          dateLaunched: dateLaunched ?? '',
+        );
 
   factory ExchangeModel.fromJson(Map<String, dynamic> json) {
     return ExchangeModel(
       id: json['id'],
       name: json['name'],
-      logo: json['logo'] ?? '',
-      spotVolumeUsd: (json['spot_volume_usd'] as num?)?.toDouble() ?? 0.0,
-      dateLaunched: json['date_launched'] ?? '',
       description: json['description'],
-      website: json['website'],
+      website: json['urls']?['website']?.first,
+      logo: json['logo'] ?? '',
       makerFee: (json['maker_fee'] as num?)?.toDouble(),
       takerFee: (json['taker_fee'] as num?)?.toDouble(),
+      spotVolumeUsd: json['spot_volume_usd'] ?? 0.0,
+      dateLaunched: json['date_launched'] as String?,
     );
   }
 

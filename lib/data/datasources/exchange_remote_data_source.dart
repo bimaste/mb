@@ -57,19 +57,35 @@ class ExchangeRemoteDataSourceImpl implements ExchangeRemoteDataSource {
   Future<List<CurrencyModel>> getExchangeCurrencies(int id) async {
     try {
       final response = await dio.get(
-        '${ApiConstants.baseUrl}${ApiConstants.currenciesEndpoint}',
+        '${ApiConstants.baseUrl}${ApiConstants.marketPairsEndpoint}',
+        queryParameters: {
+          'id': id,
+          'limit': 50
+        }, // Limita a 50 pares para eficiência
         options: Options(headers: ApiConstants.getHeaders()),
       );
 
       if (response.statusCode == 200) {
-        final List<dynamic> data = response.data['data'];
-        // Simula a filtragem de moedas para uma exchange, já que a API não fornece isso diretamente.
-        return data
-            .take(15)
-            .map((json) => CurrencyModel.fromJson(json))
-            .toList();
+        final List<dynamic> marketPairs = response.data['data']['market_pairs'];
+        final Map<int, CurrencyModel> currencies = {};
+
+        for (var pair in marketPairs) {
+          final baseCurrencyData = pair['market_pair_base'];
+          final quoteData = pair['quote'];
+          final int currencyId = baseCurrencyData['currency_id'];
+
+          if (!currencies.containsKey(currencyId)) {
+            final price = quoteData.values.first['price'] ?? 0.0;
+
+            currencies[currencyId] = CurrencyModel.fromMarketPair(
+              baseCurrencyData,
+              price,
+            );
+          }
+        }
+        return currencies.values.toList();
       } else {
-        throw ServerException(message: 'Failed to load currencies');
+        throw ServerException(message: 'Failed to load exchange currencies');
       }
     } on DioError catch (e) {
       throw ServerException(message: e.message);

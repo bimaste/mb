@@ -14,25 +14,22 @@ class CurrencyModel extends Currency {
         );
 
   factory CurrencyModel.fromJson(Map<String, dynamic> json) {
-    //TODO: Rever este ponto antes da entrega
-    // A API pode não retornar o preço diretamente, ajuste conforme a resposta real da API
-    final quote = json['quote']?['USD'];
     return CurrencyModel(
       id: json['id'],
       name: json['name'],
       symbol: json['symbol'],
-      priceUsd: (quote?['price'] as num?)?.toDouble() ?? 0.0,
+      priceUsd: 0.0,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'symbol': symbol,
-      'quote': {
-        'USD': {'price': priceUsd}
-      },
-    };
+  factory CurrencyModel.fromMarketPair(
+      Map<String, dynamic> json, double price) {
+    return CurrencyModel(
+      id: json['currency_id'],
+      name: json[
+          'currency_symbol'],
+      symbol: json['currency_symbol'],
+      priceUsd: price,
+    );
   }
 }

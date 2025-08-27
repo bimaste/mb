@@ -17,25 +17,20 @@ class ExchangeDetailBloc
       emit(ExchangeDetailLoading());
 
       final detailResult = await getExchangeDetail(event.exchangeId);
-      final currenciesResult = await getExchangeCurrencies(event.exchangeId);
-      // TODO: Verificar se é o uso correto do fold
-      // Usando `fold` para tratar sucesso e falha de ambas as chamadas
-      detailResult.fold(
-        (failure) {
+
+      await detailResult.fold(
+        (failure) async {
           emit(ExchangeDetailError(message: failure.message));
         },
-        (exchange) {
-          currenciesResult.fold(
-            (failure) {
-              // Mesmo que as moedas falhem, podemos mostrar os detalhes da exchange
-              // Aqui optei por mostrar um erro geral, mas poderia ser um estado parcial
-              emit(ExchangeDetailError(message: failure.message));
-            },
-            (currencies) {
-              emit(ExchangeDetailLoaded(
-                  exchange: exchange, currencies: currencies));
-            },
-          );
+        (exchange) async {
+          final currenciesResult =
+              await getExchangeCurrencies(event.exchangeId);
+          final currencies = currenciesResult.getOrElse(() => []);
+
+          emit(ExchangeDetailLoaded(
+            exchange: exchange,
+            currencies: currencies,
+          ));
         },
       );
     });
