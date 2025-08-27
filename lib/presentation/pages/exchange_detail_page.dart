@@ -26,7 +26,11 @@ class ExchangeDetailPage extends StatelessWidget {
           builder: (context, state) {
             if (state is ExchangeDetailLoading ||
                 state is ExchangeDetailInitial) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(
+                  child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator()));
             } else if (state is ExchangeDetailLoaded) {
               final exchange = state.exchange;
               final numberFormat =

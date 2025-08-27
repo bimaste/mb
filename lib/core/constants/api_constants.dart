@@ -3,6 +3,8 @@ class ApiConstants {
   static const String exchangesEndpoint = '/exchange/map';
   static const String exchangeInfoEndpoint = '/exchange/info';
   static const String currenciesEndpoint = '/cryptocurrency/map';
+  //"Your API Key subscription plan doesn't support this endpoint."
+  //spot_volume_usd e date_launched não retornam na API free
   static const String marketPairsEndpoint = '/exchange/market-pairs/latest';
 
   // TODO: Modo inseguro de expor a chave da API no código-fonte. 
@@ -12,7 +14,7 @@ class ApiConstants {
 
   // Usar variável de ambiente ou arquivo de configuração
   // static const String apiKey = String.fromEnvironment('CMC_API_KEY', defaultValue: '');
-
+  
   static Map<String, String> getHeaders() => {
         'X-CMC_PRO_API_KEY': apiKey,
         'Accept': 'application/json',
