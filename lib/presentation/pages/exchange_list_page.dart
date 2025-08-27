@@ -19,9 +19,19 @@ class ExchangeListPage extends StatelessWidget {
           if (state is ExchangeListInitial) {
             // Dispara o evento para buscar os dados
             BlocProvider.of<ExchangeListBloc>(context).add(FetchExchanges());
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+                child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(),
+            ));
           } else if (state is ExchangeListLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+                child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(),
+            ));
           } else if (state is ExchangeListLoaded) {
             return ListView.builder(
               itemCount: state.exchanges.length,
